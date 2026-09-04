@@ -1,0 +1,263 @@
+/* Tablets */
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .right-panel {
+    flex-direction: row;
+  }
+  
+  .paper-widget {
+    flex: 1;
+  }
+}
+
+/* Medium screens */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 200px;
+    padding: 24px 14px;
+  }
+  
+  .brand-icon {
+    font-size: 28px;
+  }
+  
+  .brand h1 {
+    font-size: 26px;
+  }
+  
+  .main {
+    padding: 28px 32px;
+  }
+  
+  .topbar h2 {
+    font-size: 36px;
+  }
+  
+  .hero {
+    padding: 24px;
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+  }
+  
+  .hero-doodle {
+    font-size: 52px;
+  }
+  
+  .note-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  
+  .right-panel {
+    grid-column: 1;
+  }
+}
+
+/* Small screens (tablets/phones) */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -260px;
+    top: 0;
+    height: 100vh;
+    width: 260px;
+    z-index: 1000;
+    transition: left 0.3s;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .sidebar.active {
+    left: 0;
+  }
+  
+  .main {
+    width: 100%;
+    padding: 20px 16px;
+  }
+  
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .search-btn {
+    width: 100%;
+  }
+  
+  .hero {
+    padding: 20px;
+    gap: 16px;
+  }
+  
+  .hero h3 {
+    font-size: 28px;
+  }
+  
+  .topbar h2 {
+    font-size: 28px;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .view-all {
+    align-self: flex-end;
+  }
+  
+  .note-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .notebooks-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dashboard-grid {
+    gap: 20px;
+  }
+  
+  .right-panel {
+    grid-template-columns: 1fr;
+  }
+  
+  .note-page {
+    padding: 16px;
+  }
+  
+  .note-container {
+    max-width: 100%;
+  }
+  
+  .note-title-input {
+    font-size: 36px;
+  }
+  
+  .text-editor {
+    padding: 20px;
+    min-height: 300px;
+  }
+  
+  .note-toolbar {
+    width: 100%;
+    gap: 8px;
+    padding: 10px;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .main {
+    padding: 16px 12px;
+  }
+  
+  .topbar h2 {
+    font-size: 24px;
+  }
+  
+  .topbar > div:first-child p {
+    font-size: 13px;
+  }
+  
+  .hero {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  
+  .hero h3 {
+    font-size: 22px;
+  }
+  
+  .hero p {
+    font-size: 13px;
+  }
+  
+  .write-btn {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+  
+  .hero-doodle {
+    font-size: 48px;
+    gap: 12px;
+  }
+  
+  .section-header h3 {
+    font-size: 24px;
+  }
+  
+  .note-card {
+    padding: 16px;
+    min-height: 180px;
+  }
+  
+  .note-card h3 {
+    font-size: 22px;
+  }
+  
+  .note-card p {
+    font-size: 13px;
+  }
+  
+  .widget-header h3 {
+    font-size: 22px;
+  }
+  
+  .week,
+  .days {
+    gap: 2px;
+  }
+  
+  .days span {
+    padding: 6px 0;
+    font-size: 10px;
+  }
+  
+  .tags span {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  
+  .notebook-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+  
+  .notebook-info h3 {
+    font-size: 18px;
+  }
+  
+  .note-title-input {
+    font-size: 28px;
+  }
+  
+  .text-editor {
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  
+  .note-toolbar {
+    gap: 6px;
+    padding: 8px;
+  }
+  
+  .note-toolbar button {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+}

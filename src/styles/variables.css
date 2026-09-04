@@ -1,0 +1,21 @@
+:root {
+  --paper: #f7f0df;
+  --paper-light: #fffaf0;
+  --paper-dark: #e8dcc7;
+
+  --ink: #302b25;
+  --muted: #81786d;
+
+  --line: #ddd0ba;
+
+  --brown: #795f43;
+
+  --yellow: #fff1a8;
+  --blue: #c9e1ef;
+  --pink: #f2cbd3;
+
+  --personal: #e5a878;
+  --work: #91b9d5;
+  --learning: #9bbf92;
+  --ideas: #c49bc5;
+}
