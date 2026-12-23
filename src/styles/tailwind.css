@@ -1,0 +1,8 @@
+@import "tailwindcss/utilities";
+
+@theme inline {
+  --color-garden-sage: var(--garden-sage);
+  --color-garden-paper: var(--garden-paper);
+  --color-garden-line: var(--garden-line);
+  --color-garden-clay: var(--garden-clay);
+}

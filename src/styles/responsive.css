@@ -89,35 +89,45 @@
   }
 
   .hero-flower--one {
-    bottom: 5%;
-    left: 67%;
-    width: 38px;
+    bottom: 0;
+    left: 3%;
+    width: 30px;
   }
 
   .hero-flower--two {
-    bottom: 12%;
-    left: 79%;
-    width: 28px;
+    bottom: 0;
+    left: 17%;
+    width: 34px;
   }
 
   .hero-flower--three {
-    bottom: 4%;
-    left: 88%;
-    width: 42px;
+    bottom: 0;
+    left: 31%;
+    width: 27px;
   }
 
-  .hero-plant--one {
-    bottom: 3%;
-    left: 54%;
-    width: 50px;
-    height: 82px;
+  .hero-flower--four {
+    bottom: 0;
+    left: 45%;
+    width: 36px;
   }
 
-  .hero-plant--two {
-    right: 3%;
-    bottom: 7%;
+  .hero-flower--five {
+    bottom: 0;
+    left: 59%;
+    width: 28px;
+  }
+
+  .hero-flower--six {
+    bottom: 0;
+    left: 73%;
     width: 34px;
-    height: 60px;
+  }
+
+  .hero-flower--seven {
+    bottom: 0;
+    left: 87%;
+    width: 29px;
   }
 
   .hero-text {

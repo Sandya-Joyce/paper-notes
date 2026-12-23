@@ -7,12 +7,14 @@ import TextEditor from "../../components/editor/TextEditor";
 import { getNotebooks, saveNote } from "../../data/dataUtils";
 import { getNotebookCover } from "../../data/notebookCovers";
 import { isValidDateKey } from "../../data/plannerUtils";
+import { getProfile } from "../../data/profile";
 import "../../styles/create-forms.css";
 
 function CreateNote() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [notebooks] = useState(getNotebooks);
+  const profile = getProfile();
   const categories = [
     "personal",
     "work",
@@ -23,6 +25,10 @@ function CreateNote() {
     ...notebooks.map((notebook) => notebook.name.trim().toLowerCase()),
   ].filter((category, index, list) => list.indexOf(category) === index);
   const requestedCategory = searchParams.get("category");
+  const preferredNotebook = notebooks.find(
+    (notebook) => String(notebook.id) === profile.preferences.defaultNotebookId,
+  );
+  const preferredCategory = preferredNotebook?.name.trim().toLowerCase() || "personal";
   const requestedJournalDate = searchParams.get("journalDate");
   const [note, setNote] = useState({
     title: "",
@@ -34,7 +40,9 @@ function CreateNote() {
     tags: [],
     category: categories.includes(requestedCategory)
       ? requestedCategory
-      : "personal",
+      : categories.includes(preferredCategory)
+        ? preferredCategory
+        : "personal",
   });
   const selectedNotebook = notebooks.find(
     (notebook) =>

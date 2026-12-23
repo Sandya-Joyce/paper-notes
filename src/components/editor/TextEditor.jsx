@@ -1,7 +1,16 @@
 import { useEffect, useRef } from "react";
+import { useState } from "react";
+import { EDITOR_FONTS, getProfile } from "../../data/profile";
 
 function TextEditor({ value, onChange, className = "" }) {
   const editorRef = useRef(null);
+  const [editorFont, setEditorFont] = useState(() => getProfile().preferences.editorFont);
+
+  useEffect(() => {
+    const syncEditorFont = () => setEditorFont(getProfile().preferences.editorFont);
+    window.addEventListener("papernotes-profile-updated", syncEditorFont);
+    return () => window.removeEventListener("papernotes-profile-updated", syncEditorFont);
+  }, []);
 
   useEffect(() => {
     if (!editorRef.current) return;
@@ -100,6 +109,7 @@ function TextEditor({ value, onChange, className = "" }) {
       contentEditable
       suppressContentEditableWarning
       data-placeholder="Start writing here..."
+      style={{ fontFamily: EDITOR_FONTS.find((font) => font.id === editorFont)?.stack }}
       onInput={handleInput}
       onKeyDown={handleKeyDown}
     />

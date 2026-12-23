@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, BookOpen } from "lucide-react";
+import ProfileSection from "../profile/ProfileSection";
 import { getNotebooks, getNotes } from "../../data/dataUtils";
 
 const NOTEBOOK_ICONS = {
@@ -152,6 +154,17 @@ function Sidebar({
 
       </div>
 
+      <button
+        type="button"
+        className={`sidebar-notebooks-browse ${pathname === "/notebooks" ? "active" : ""}`}
+        aria-current={pathname === "/notebooks" ? "page" : undefined}
+        onClick={() => navigateTo("/notebooks")}
+      >
+        <BookOpen size={15} aria-hidden="true" />
+        <span>Browse all notebooks</span>
+        <ArrowRight size={14} aria-hidden="true" />
+      </button>
+
       <div
         id="sidebar-notebook-list"
         className="notebook-list"
@@ -162,15 +175,15 @@ function Sidebar({
           const category = notebook.name.trim().toLowerCase();
           const isActive =
             pathname === "/notes" && selectedCategory === category;
-          const iconColor =
-            NOTEBOOK_ICON_COLORS[category] ||
-            (notebook.color?.startsWith("#") ? notebook.color : "#E7C36D");
+          const iconColor = notebook.color?.startsWith("#")
+            ? notebook.color
+            : NOTEBOOK_ICON_COLORS[category] || "#E7C36D";
 
           return (
-            <button
-              key={notebook.id}
+            <div className="notebook-list-row" key={notebook.id}>
+              <button
               type="button"
-              className={isActive ? "active" : ""}
+              className={`notebook-list-open ${isActive ? "active" : ""}`}
               aria-current={isActive ? "page" : undefined}
               onClick={() =>
                 navigateTo(
@@ -196,7 +209,8 @@ function Sidebar({
                   ).length
                 }
               </span>
-            </button>
+              </button>
+            </div>
           );
         })}
 
@@ -213,18 +227,7 @@ function Sidebar({
           ⚙️ Settings
         </button>
 
-        <div className="profile">
-
-          <div className="avatar">
-            S
-          </div>
-
-          <div>
-            <strong>My Journal</strong>
-            <span>Personal space</span>
-          </div>
-
-        </div>
+        <ProfileSection />
 
       </div>
 

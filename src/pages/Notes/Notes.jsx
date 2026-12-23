@@ -8,18 +8,62 @@ import {
 import NoteCard from "../../components/note/NoteCard";
 import AppShell from "../../components/layout/AppShell";
 import Header from "../../components/layout/Header";
-import { PaperAlert } from "../../components/feedback/PaperFeedback";
+import { deleteNotebook, updateNotebook } from "../../data/dataUtils";
+import { PaperAlert, PaperModal } from "../../components/feedback/PaperFeedback";
+import NotebookActionsMenu from "../../components/notebook/NotebookActionsMenu";
 
 function Notes({ favoritesOnly = false, journalOnly = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [notebooks] = useState(getNotebooks);
+  const [notebooks, setNotebooks] = useState(getNotebooks);
   const [notes, setNotes] = useState(getNotes());
   const selectedCategory = searchParams.get("category") || "all";
   const [successMessage, setSuccessMessage] = useState(
     location.state?.successMessage || ""
   );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameValue, setRenameValue] = useState("");
+  const [renameError, setRenameError] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const currentNotebook = !favoritesOnly && !journalOnly
+    ? notebooks.find((notebook) =>
+        notebook.name.trim().toLowerCase() === selectedCategory,
+      )
+    : null;
+
+  const saveNotebookName = (event) => {
+    event.preventDefault();
+    const name = renameValue.trim();
+    if (!currentNotebook || !name) {
+      setRenameError("Enter a notebook name.");
+      return;
+    }
+    try {
+      updateNotebook(currentNotebook.id, { name });
+      setNotebooks(getNotebooks());
+      setNotes(getNotes());
+      setSearchParams({ category: name.toLowerCase() });
+      setRenameOpen(false);
+      setRenameError("");
+    } catch (error) {
+      console.error("Could not rename notebook.", error);
+      setRenameError("Could not rename this notebook. Please try again.");
+    }
+  };
+
+  const confirmNotebookDelete = () => {
+    if (!currentNotebook) return;
+    try {
+      deleteNotebook(currentNotebook.id);
+      navigate("/notebooks");
+    } catch (error) {
+      console.error("Could not delete notebook.", error);
+      setSuccessMessage("Could not delete this notebook. Please try again.");
+    }
+    setDeleteOpen(false);
+  };
 
   useEffect(() => {
     if (location.state?.successMessage) {
@@ -119,7 +163,24 @@ function Notes({ favoritesOnly = false, journalOnly = false }) {
               </h2>
               <p className="notes-count">{filteredNotes.length} note{filteredNotes.length !== 1 ? "s" : ""}</p>
             </div>
-            <button
+            <div className="notes-header-actions">
+              {currentNotebook && (
+                <NotebookActionsMenu
+                  notebook={currentNotebook}
+                  open={menuOpen}
+                  onOpenChange={setMenuOpen}
+                  variant="page"
+                  className="notebook-page-actions"
+                  onRename={(target) => {
+                    setRenameValue(target.name);
+                    setRenameError("");
+                    setRenameOpen(true);
+                  }}
+                  onEdit={(target) => navigate(`/notebooks/create?id=${target.id}`)}
+                  onDelete={() => setDeleteOpen(true)}
+                />
+              )}
+              <button
               className="write-btn"
               onClick={() =>
                 navigate(
@@ -134,7 +195,8 @@ function Notes({ favoritesOnly = false, journalOnly = false }) {
               }
             >
               {journalOnly ? "✎ New Journal Entry" : "✎ New Note"}
-            </button>
+              </button>
+            </div>
           </div>
 
           <div className="category-filter">
@@ -184,7 +246,47 @@ function Notes({ favoritesOnly = false, journalOnly = false }) {
             </div>
           )}
         </section>
+        {renameOpen && currentNotebook && (
+          <div
+            className="notebook-rename-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setRenameOpen(false);
+            }}
+          >
+            <form
+              className="notebook-rename-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="notebook-page-rename-title"
+              onSubmit={saveNotebookName}
+            >
+              <h2 id="notebook-page-rename-title">Rename notebook</h2>
+              <label htmlFor="notebook-page-rename-input">Notebook name</label>
+              <input
+                id="notebook-page-rename-input"
+                autoFocus
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+              />
+              {renameError && <p className="notebook-rename-error">{renameError}</p>}
+              <div className="notebook-rename-actions">
+                <button type="button" onClick={() => setRenameOpen(false)}>Cancel</button>
+                <button type="submit">Save name</button>
+              </div>
+            </form>
+          </div>
+        )}
       </main>
+      <PaperModal
+        title="Delete this notebook?"
+        message={deleteOpen && currentNotebook
+          ? `“${currentNotebook.name}” will be removed. Its notes and planner entries will remain.`
+          : ""}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={confirmNotebookDelete}
+        confirmLabel="Delete notebook"
+      />
     </AppShell>
   );
 }

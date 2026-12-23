@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { Bird, Leaf, Sparkles } from "lucide-react";
 import {
   getPlannerItems,
   getNotebooks,
@@ -26,9 +28,18 @@ function Dashboard() {
   const [notes, setNotes] = useState(getNotes());
   const [notebooks] = useState(getNotebooks);
   const [plannerItems] = useState(getPlannerItems);
+  const [celestialAwake, setCelestialAwake] = useState(false);
+  const reduceMotion = useReducedMotion();
   const orderedNotes = sortNotesPinnedFirst(notes);
   const today = getTodayDateKey();
   const timeOfDay = getTimeOfDay(currentTime);
+  const celestialIsMoon = timeOfDay === "night";
+  const celestialMotion = {
+    morning: { y: [10, -2, 0], scale: [0.94, 1.04, 1] },
+    afternoon: { y: [0, -5, 0], scale: [1, 1.035, 1] },
+    evening: { y: [0, 7, 0], scale: [1, 0.97, 1] },
+    night: { y: [0, -5, 0], rotate: [-3, 3, -3], scale: [1, 1.025, 1] },
+  }[timeOfDay];
   const todayItems = plannerItems
     .filter((item) => item.date === today)
     .sort((left, right) => left.time.localeCompare(right.time))
@@ -104,37 +115,107 @@ function Dashboard() {
         <section className={`hero hero--${timeOfDay}`}>
           <img
             className="hero-banner-image"
-            src="/journal-garden-banner.svg"
+            src="/journal-garden-banner.svg?v=2"
             alt=""
             aria-hidden="true"
           />
-          <span className="hero-celestial" aria-hidden="true" />
+          <div className="hero-watermark" aria-hidden="true">
+            <img className="hero-watermark--cat" src="/stickers/sleepy-cat.svg" alt="" />
+            <img className="hero-watermark--heart" src="/stickers/heart-pillow.svg" alt="" />
+          </div>
+          <motion.button
+            type="button"
+            className="hero-celestial"
+            aria-label={`${celestialIsMoon ? "Moon" : "Sun"} for ${timeOfDay}. ${celestialAwake ? "Dim glow" : "Brighten glow"}`}
+            aria-pressed={celestialAwake}
+            title={celestialAwake ? "Dim the glow" : "Brighten the glow"}
+            onClick={() => setCelestialAwake((awake) => !awake)}
+            animate={reduceMotion ? { y: 0, scale: 1, rotate: 0 } : celestialMotion}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 6, repeat: Infinity, ease: "easeInOut" }
+            }
+            whileHover={reduceMotion ? undefined : { scale: 1.1, rotate: celestialIsMoon ? 8 : -6 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+          />
           <div className="hero-flowers" aria-hidden="true">
             <img
               className="hero-flower hero-flower--one"
-              src="/stickers/daisy.svg"
+              src="/stickers/hero-flower-stem.svg"
               alt=""
             />
             <img
               className="hero-flower hero-flower--two"
-              src="/stickers/daisy.svg"
+              src="/stickers/hero-flower-pink-stem.svg"
               alt=""
             />
             <img
               className="hero-flower hero-flower--three"
-              src="/stickers/daisy.svg"
+              src="/stickers/hero-flower-stem.svg"
               alt=""
             />
+            <img className="hero-flower hero-flower--four" src="/stickers/hero-flower-pink-stem.svg" alt="" />
+            <img className="hero-flower hero-flower--five" src="/stickers/hero-flower-stem.svg" alt="" />
+            <img className="hero-flower hero-flower--six" src="/stickers/hero-flower-pink-stem.svg" alt="" />
+            <img className="hero-flower hero-flower--seven" src="/stickers/hero-flower-stem.svg" alt="" />
           </div>
-          <div className="hero-plants" aria-hidden="true">
-            <span className="hero-plant hero-plant--one">
-              <img src="/stickers/leafy-sprig.svg" alt="" />
-              <i />
-            </span>
-            <span className="hero-plant hero-plant--two">
-              <img src="/stickers/leafy-sprig.svg" alt="" />
-              <i />
-            </span>
+          <div className="hero-garden-moment" aria-hidden="true">
+              <motion.span
+                className="hero-garden-ripple"
+                animate={reduceMotion ? { opacity: 0.12 } : { scale: [0.75, 1.65], opacity: [0.12, 0.38, 0.12] }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              />
+              {!reduceMotion && (
+                <>
+                  <motion.span
+                    className="hero-breeze-trail hero-breeze-trail--one"
+                    animate={{ x: [-170, 340], y: [0, -8, 4, 0], opacity: [0, 0.32, 0.18, 0], scaleX: [0.65, 1, 0.85] }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <motion.span
+                    className="hero-breeze-trail hero-breeze-trail--two"
+                    animate={{ x: [240, -300], y: [0, 6, -5, 0], opacity: [0, 0.22, 0.12, 0], scaleX: [0.8, 1, 0.6] }}
+                    transition={{ duration: 19, delay: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  {[
+                    { left: "23%", top: "72%", delay: 0.2 },
+                    { left: "39%", top: "22%", delay: 2.2 },
+                    { left: "54%", top: "53%", delay: 4.1 },
+                    { left: "67%", top: "76%", delay: 1.1 },
+                    { left: "78%", top: "23%", delay: 3.2 },
+                    { left: "92%", top: "51%", delay: 5.2 },
+                  ].map((pollen, index) => (
+                    <motion.span
+                      key={`pollen-${index}`}
+                      className="hero-pollen"
+                      style={{ left: pollen.left, top: pollen.top }}
+                      animate={{ x: [0, -18, 16, 0], y: [0, -25, -48, 0], opacity: [0, 0.78, 0.36, 0], scale: [0.35, 1, 0.7, 0.35] }}
+                      transition={{ duration: 11 + index % 3, delay: pollen.delay, repeat: Infinity, ease: "easeInOut" }}
+                    />
+                  ))}
+                </>
+              )}
+              {[
+                { icon: Leaf, left: "34%", top: "62%", x: -35, y: -34, rotate: -30, delay: 0 },
+                { icon: Sparkles, left: "47%", top: "35%", x: -18, y: -44, rotate: 12, delay: 1.4 },
+                { icon: Leaf, left: "60%", top: "67%", x: -40, y: -30, rotate: 34, delay: 2.8 },
+                { icon: Sparkles, left: "73%", top: "39%", x: -16, y: -46, rotate: -12, delay: 4.2 },
+                { icon: Leaf, left: "86%", top: "64%", x: -30, y: -36, rotate: -25, delay: 5.6 },
+                { icon: Bird, left: "80%", top: "27%", x: -48, y: -8, rotate: 5, delay: 3.1, bird: true },
+              ].map(({ icon: Icon, left, top, x, y, rotate, delay, bird }, index) => (
+                <motion.span
+                  key={index}
+                  className={`hero-garden-particle ${bird ? "is-bird" : index % 2 ? "is-sparkle" : "is-leaf"}`}
+                  style={{ left, top }}
+                  animate={reduceMotion
+                    ? { opacity: 0.18 }
+                    : { x: [0, x, x - 8, 0], y: [0, y, y - 8, 0], scale: [0.72, 1.05, 0.8, 0.72], opacity: [0.22, 0.78, 0.3, 0.22], rotate: [0, rotate, rotate + 10, 0] }}
+                  transition={{ duration: 7.5, delay: reduceMotion ? 0 : delay, repeat: reduceMotion ? 0 : Infinity, ease: "easeInOut" }}
+                >
+                  <Icon size={index % 2 ? 17 : 22} strokeWidth={index % 2 ? 1.8 : 1.6} />
+                </motion.span>
+              ))}
           </div>
 
           <div className="hero-text">
