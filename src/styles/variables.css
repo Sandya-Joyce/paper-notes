@@ -1,14 +1,26 @@
 :root {
-  --paper: #f7f0df;
-  --paper-light: #fffaf0;
-  --paper-dark: #e8dcc7;
+  --garden-canvas: #f5f3e9;
+  --garden-paper: #fffdf7;
+  --garden-paper-shadow: #e9e3d4;
+  --garden-ink: #303b32;
+  --garden-muted: #788074;
+  --garden-line: #d8d8c8;
+  --garden-sage: #71836e;
+  --garden-sage-soft: #e7ede2;
+  --garden-clay: #b96f55;
+  --garden-clay-soft: #f3e2d8;
+  --garden-honey: #e4c67f;
+  --garden-radius-card: 18px;
+  --garden-radius-control: 10px;
+  --garden-shadow-card: 0 12px 30px rgba(58, 68, 55, 0.08);
 
-  --ink: #302b25;
-  --muted: #81786d;
-
-  --line: #ddd0ba;
-
-  --brown: #795f43;
+  --paper: var(--garden-canvas);
+  --paper-light: var(--garden-paper);
+  --paper-dark: var(--garden-paper-shadow);
+  --ink: var(--garden-ink);
+  --muted: var(--garden-muted);
+  --line: var(--garden-line);
+  --brown: var(--garden-sage);
 
   --yellow: #fff1a8;
   --blue: #c9e1ef;

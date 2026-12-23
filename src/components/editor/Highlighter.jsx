@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getEditorForNode, notifyEditorInput } from "./editorUtils";
 
 function Highlighter() {
   const [showColors, setShowColors] = useState(false);
@@ -20,6 +21,7 @@ function Highlighter() {
     }
 
     const range = selection.getRangeAt(0);
+    const editor = getEditorForNode(range.commonAncestorContainer);
 
     if (range.collapsed) {
       return;
@@ -46,6 +48,7 @@ function Highlighter() {
 
       selection.removeAllRanges();
       selection.addRange(newRange);
+      notifyEditorInput(editor);
     } catch (error) {
       console.error(error);
     }
@@ -73,6 +76,7 @@ function Highlighter() {
     }
 
     const parent = highlight.parentNode;
+    const editor = highlight.closest('[contenteditable="true"]');
 
     while (highlight.firstChild) {
       parent.insertBefore(
@@ -82,21 +86,26 @@ function Highlighter() {
     }
 
     parent.removeChild(highlight);
+    notifyEditorInput(editor);
   };
 
   return (
     <div className="highlighter-wrapper">
       <button
+        type="button"
         className="tool-button"
         title="Highlight"
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => setShowColors(!showColors)}
       >
         🖍️
       </button>
 
       <button
+        type="button"
         className="tool-button"
         title="Remove Highlight"
+        onMouseDown={(event) => event.preventDefault()}
         onClick={removeHighlight}
       >
         ❌
@@ -106,6 +115,7 @@ function Highlighter() {
         <div className="highlight-colors">
           {colors.map((color) => (
             <button
+              type="button"
               key={color}
               className="highlight-color"
               style={{ backgroundColor: color }}

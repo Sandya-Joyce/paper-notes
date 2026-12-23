@@ -1,64 +1,195 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../components/layout/Sidebar";
+import {
+  getPlannerItems,
+  getNotebooks,
+  getNotes,
+  sortNotesPinnedFirst,
+} from "../../data/dataUtils";
+import AppShell from "../../components/layout/AppShell";
 import Header from "../../components/layout/Header";
+import SearchButton from "../../components/layout/SearchButton";
 import NoteCard from "../../components/note/NoteCard";
 import NotebookCard from "../../components/notebook/NotebookCard";
 import Calendar from "../../components/journal/Calendar";
-
-import notes from "../../data/notes";
-import notebooks from "../../data/notebooks";
+import {
+  addDaysToDateKey,
+  formatDateKey,
+  getJournalDateForNote,
+  getTodayDateKey,
+} from "../../data/plannerUtils";
+import { getTimeOfDay } from "../../data/timeUtils";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const [notes, setNotes] = useState(getNotes());
+  const [notebooks] = useState(getNotebooks);
+  const [plannerItems] = useState(getPlannerItems);
+  const orderedNotes = sortNotesPinnedFirst(notes);
+  const today = getTodayDateKey();
+  const timeOfDay = getTimeOfDay(currentTime);
+  const todayItems = plannerItems
+    .filter((item) => item.date === today)
+    .sort((left, right) => left.time.localeCompare(right.time))
+    .slice(0, 3);
+  const tagCounts = new Map();
+  notes.forEach((note) => {
+    const tags = Array.isArray(note.tags)
+      ? note.tags
+      : typeof note.tag === "string"
+        ? [note.tag]
+        : [];
+    tags.forEach((tag) => {
+      const normalizedTag = tag.trim().replace(/^#/, "");
+      if (normalizedTag) {
+        tagCounts.set(normalizedTag, (tagCounts.get(normalizedTag) || 0) + 1);
+      }
+    });
+  });
+  const popularTags = [...tagCounts.entries()]
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, 8);
+  const journalDates = new Set(
+    notes.map(getJournalDateForNote).filter(Boolean),
+  );
+  let streakDate = today;
+  if (!journalDates.has(streakDate)) {
+    streakDate = addDaysToDateKey(streakDate, -1);
+  }
+  let journalStreak = 0;
+  while (streakDate && journalDates.has(streakDate) && journalStreak < 366) {
+    journalStreak += 1;
+    streakDate = addDaysToDateKey(streakDate, -1);
+  }
+
+  useEffect(() => {
+    const intervalId = window.setInterval(
+      () => setCurrentTime(new Date()),
+      30_000,
+    );
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const updateListedNote = (updatedNote) => {
+    setNotes((currentNotes) =>
+      currentNotes.map((note) =>
+        note.id === updatedNote.id ? updatedNote : note
+      )
+    );
+  };
+
+  const removeListedNote = (id) => {
+    setNotes((currentNotes) => currentNotes.filter((note) => note.id !== id));
+  };
+
+  const addListedNote = (note) => {
+    setNotes((currentNotes) => [note, ...currentNotes]);
+  };
 
   return (
-    <div className="paper-app">
-
-      {/* SIDEBAR */}
-      <Sidebar />
-
-      {/* MAIN */}
+    <AppShell showNewNote>
       <main className="main">
 
         {/* HEADER */}
-        <Header />
+        <Header
+          showNewNote={false}
+          showWelcome={false}
+          showSearch={false}
+          showNotifications={false}
+          compact
+        />
 
         {/* HERO */}
-        <section className="hero">
+        <section className={`hero hero--${timeOfDay}`}>
+          <img
+            className="hero-banner-image"
+            src="/journal-garden-banner.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <span className="hero-celestial" aria-hidden="true" />
+          <div className="hero-flowers" aria-hidden="true">
+            <img
+              className="hero-flower hero-flower--one"
+              src="/stickers/daisy.svg"
+              alt=""
+            />
+            <img
+              className="hero-flower hero-flower--two"
+              src="/stickers/daisy.svg"
+              alt=""
+            />
+            <img
+              className="hero-flower hero-flower--three"
+              src="/stickers/daisy.svg"
+              alt=""
+            />
+          </div>
+          <div className="hero-plants" aria-hidden="true">
+            <span className="hero-plant hero-plant--one">
+              <img src="/stickers/leafy-sprig.svg" alt="" />
+              <i />
+            </span>
+            <span className="hero-plant hero-plant--two">
+              <img src="/stickers/leafy-sprig.svg" alt="" />
+              <i />
+            </span>
+          </div>
 
           <div className="hero-text">
 
             <span className="small-label">
-              TODAY'S JOURNAL
+              {formatDateKey(today, {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
             </span>
 
-            <h3>
-              A beautiful day to
-              <br />
-              write something down.
-            </h3>
+            <h3>Good {timeOfDay}!</h3>
 
             <p>
-              Capture your thoughts, ideas and little
-              moments before they disappear.
+              A little space to notice your day. Keep your plans gentle, your
+              thoughts close, and the small moments worth remembering.
             </p>
 
-           <button
-  className="write-btn"
-  onClick={() => navigate("/notes/create")}
->
-  ✎ Start writing
-</button>
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="write-btn"
+                onClick={() =>
+                  navigate(
+                    `/notes/create?category=daily&journalDate=${today}`,
+                  )
+                }
+              >
+                ✎ Write today's entry
+              </button>
+              <button
+                type="button"
+                className="hero-planner-link"
+                onClick={() => navigate(`/planner?date=${today}`)}
+              >
+                Open planner →
+              </button>
+            </div>
 
-          </div>
-
-          <div className="hero-doodle">
-            <div className="sun">☀</div>
-            <div className="flower">✿</div>
-            <div className="spark">✦</div>
           </div>
 
         </section>
+
+        <div className="dashboard-search">
+          <SearchButton />
+          <button
+            type="button"
+            className="notification-btn"
+            title="Notifications"
+            aria-label="Notifications"
+          >
+            🔔
+          </button>
+        </div>
 
         {/* DASHBOARD GRID */}
         <div className="dashboard-grid">
@@ -79,7 +210,11 @@ function Dashboard() {
                 </h3>
               </div>
 
-              <button className="view-all">
+              <button
+                type="button"
+                className="view-all"
+                onClick={() => navigate("/notes")}
+              >
                 View all →
               </button>
 
@@ -87,10 +222,21 @@ function Dashboard() {
 
             <div className="note-grid">
 
-              {notes.map((note) => (
+              {orderedNotes.map((note) => (
                 <NoteCard
                   key={note.id}
                   note={note}
+                  notebookCover={
+                    notebooks.find(
+                      (notebook) =>
+                        notebook.name.trim().toLowerCase() ===
+                        note.category?.toLowerCase(),
+                    )?.cover
+                  }
+                  onClick={() => navigate(`/notes/${note.id}`)}
+                  onNoteChange={updateListedNote}
+                  onNoteDelete={removeListedNote}
+                  onNoteDuplicate={addListedNote}
                 />
               ))}
 
@@ -109,7 +255,11 @@ function Dashboard() {
                 </h3>
               </div>
 
-              <button className="view-all">
+              <button
+                type="button"
+                className="view-all"
+                onClick={() => navigate("/notebooks")}
+              >
                 View all →
               </button>
 
@@ -121,6 +271,11 @@ function Dashboard() {
                 <NotebookCard
                   key={notebook.id}
                   notebook={notebook}
+                  noteCount={notes.filter(
+                    (note) =>
+                      note.category?.trim().toLowerCase() ===
+                      notebook.name.trim().toLowerCase(),
+                  ).length}
                 />
               ))}
 
@@ -131,8 +286,35 @@ function Dashboard() {
           {/* RIGHT */}
           <aside className="right-panel">
 
-            {/* CALENDAR */}
-            <Calendar />
+            <div className="paper-widget dashboard-today-plan">
+              <div className="widget-header">
+                <h3>Today's little plan</h3>
+                <span>{plannerItems.filter((item) => item.date === today).length}</span>
+              </div>
+              {todayItems.length ? (
+                <ul>
+                  {todayItems.map((item) => (
+                    <li key={item.id} className={item.completed ? "complete" : ""}>
+                      {item.time && <time>{item.time}</time>}
+                      <span>{item.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="dashboard-widget-empty">
+                  No plans for today. Keep the page open and easy.
+                </p>
+              )}
+              <button
+                type="button"
+                className="dashboard-widget-link"
+                onClick={() => navigate(`/planner?date=${today}`)}
+              >
+                See the whole day →
+              </button>
+            </div>
+
+            <Calendar plannerItems={plannerItems} notes={notes} />
 
             {/* TAGS */}
             <div className="paper-widget">
@@ -151,12 +333,15 @@ function Dashboard() {
 
               <div className="tags">
 
-                <span>#personal</span>
-                <span>#react</span>
-                <span>#ideas</span>
-                <span>#learning</span>
-                <span>#daily</span>
-                <span>#work</span>
+                {popularTags.length ? (
+                  popularTags.map(([tag, count]) => (
+                    <span key={tag} title={`${count} note${count === 1 ? "" : "s"}`}>
+                      #{tag}
+                    </span>
+                  ))
+                ) : (
+                  <span className="empty-tag-label">Add tags to your notes</span>
+                )}
 
               </div>
 
@@ -175,12 +360,12 @@ function Dashboard() {
                   WRITING STREAK
                 </span>
 
-                <strong>
-                  7 days
-                </strong>
+                <strong>{journalStreak} day{journalStreak === 1 ? "" : "s"}</strong>
 
                 <p>
-                  Keep the ink flowing!
+                  {journalStreak
+                    ? "A little writing, one day at a time."
+                    : "Write an entry to start your gentle streak."}
                 </p>
 
               </div>
@@ -196,8 +381,7 @@ function Dashboard() {
         </div>
 
       </main>
-
-    </div>
+    </AppShell>
   );
 }
 

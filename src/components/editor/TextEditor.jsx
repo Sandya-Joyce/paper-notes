@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-function TextEditor({ value, onChange }) {
+function TextEditor({ value, onChange, className = "" }) {
   const editorRef = useRef(null);
 
   useEffect(() => {
@@ -96,7 +96,7 @@ function TextEditor({ value, onChange }) {
   return (
     <div
       ref={editorRef}
-      className="text-editor"
+      className={`text-editor ${className}`.trim()}
       contentEditable
       suppressContentEditableWarning
       data-placeholder="Start writing here..."

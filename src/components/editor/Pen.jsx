@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getEditorForSelection, notifyEditorInput } from "./editorUtils";
 
 function Pen() {
   const [active, setActive] = useState(false);
@@ -12,30 +13,24 @@ function Pen() {
 
   const applyPen = (color) => {
     const selection = window.getSelection();
+    const editor = getEditorForSelection();
 
-    if (!selection || selection.rangeCount === 0) {
-      return;
+    if (!editor) return;
+
+    const selectionIsInEditor =
+      selection?.anchorNode && editor.contains(selection.anchorNode);
+
+    if (!selectionIsInEditor) {
+      editor.focus();
+      const range = editor.ownerDocument.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
     }
 
-    if (selection.toString().trim() === "") {
-      return;
-    }
-
-    const range = selection.getRangeAt(0);
-
-    const span = document.createElement("span");
-
-    span.style.color = color;
-
-    try {
-      range.surroundContents(span);
-      selection.removeAllRanges();
-    } catch {
-      console.log(
-        "Select text inside the same text block."
-      );
-    }
-
+    document.execCommand("foreColor", false, color);
+    notifyEditorInput(editor);
     setActive(false);
   };
 
@@ -43,8 +38,10 @@ function Pen() {
     <div className="pen-wrapper">
 
       <button
+        type="button"
         className="tool-button"
         title="Pen"
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => setActive(!active)}
       >
         ✏️
@@ -55,6 +52,7 @@ function Pen() {
 
           {colors.map((color) => (
             <button
+              type="button"
               key={color}
               className="pen-color"
               style={{ backgroundColor: color }}

@@ -7,6 +7,7 @@ import App from "./App";
 import "./styles/variables.css";
 import "./styles/paper.css";
 import "./styles/typography.css";
+import "./styles/planner.css";
 import "./styles/responsive.css";
 import "./styles/create-forms.css";
 

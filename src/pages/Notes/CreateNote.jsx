@@ -1,21 +1,51 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { PaperAlert, PaperModal } from "../../components/feedback/PaperFeedback";
 import NoteToolbar from "../../components/note/NoteToolbar";
+import RichText from "../../components/note/RichText";
 import TextEditor from "../../components/editor/TextEditor";
-import { saveNote } from "../../data/dataUtils";
+import { getNotebooks, saveNote } from "../../data/dataUtils";
+import { getNotebookCover } from "../../data/notebookCovers";
+import { isValidDateKey } from "../../data/plannerUtils";
 import "../../styles/create-forms.css";
 
 function CreateNote() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [notebooks] = useState(getNotebooks);
+  const categories = [
+    "personal",
+    "work",
+    "learning",
+    "ideas",
+    "daily",
+    "gratitude",
+    ...notebooks.map((notebook) => notebook.name.trim().toLowerCase()),
+  ].filter((category, index, list) => list.indexOf(category) === index);
+  const requestedCategory = searchParams.get("category");
+  const requestedJournalDate = searchParams.get("journalDate");
   const [note, setNote] = useState({
     title: "",
     content: "",
+    journalDate: isValidDateKey(requestedJournalDate)
+      ? requestedJournalDate
+      : null,
     color: "yellow",
     tags: [],
-    category: "personal",
+    category: categories.includes(requestedCategory)
+      ? requestedCategory
+      : "personal",
   });
+  const selectedNotebook = notebooks.find(
+    (notebook) =>
+      notebook.name.trim().toLowerCase() === note.category.toLowerCase(),
+  );
+  const selectedCover = getNotebookCover(selectedNotebook?.cover);
+  const notebookPaperClass = `notebook-paper--${selectedCover.id}`;
 
   const [tagInput, setTagInput] = useState("");
+  const [validationMessage, setValidationMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const noteColors = [
     { id: "yellow", name: "Yellow", hex: "#FFF1A8" },
@@ -24,15 +54,6 @@ function CreateNote() {
     { id: "green", name: "Green", hex: "#C8E6C9" },
     { id: "lavender", name: "Lavender", hex: "#E1BEE7" },
     { id: "peach", name: "Peach", hex: "#FFCC80" },
-  ];
-
-  const categories = [
-    "personal",
-    "work",
-    "learning",
-    "ideas",
-    "daily",
-    "gratitude",
   ];
 
   const addTag = () => {
@@ -54,14 +75,19 @@ function CreateNote() {
 
   const handleCreate = () => {
     if (!note.title.trim()) {
-      alert("Please enter a note title");
+      setValidationMessage("Please enter a note title.");
       return;
     }
     try {
       saveNote(note);
-      navigate("/notes");
+      navigate(
+        searchParams.get("from") === "planner" &&
+          isValidDateKey(note.journalDate)
+          ? `/planner?date=${note.journalDate}`
+          : "/notes",
+      );
     } catch (error) {
-      alert("Error creating note. Please try again.");
+      setErrorMessage("Error creating note. Please try again.");
       console.error(error);
     }
   };
@@ -81,35 +107,65 @@ function CreateNote() {
 
         {/* Form */}
         <form className="create-form" onSubmit={(e) => e.preventDefault()}>
+          <PaperAlert
+            message={validationMessage}
+            onDismiss={() => setValidationMessage("")}
+          />
+
           {/* Title */}
-          <div className="form-section">
+          <div className="form-section form-group">
             <label className="form-label">Note Title</label>
             <input
               type="text"
-              className="form-input"
+              className="form-input input-block"
               placeholder="What's on your mind?"
               maxLength="100"
               value={note.title}
-              onChange={(e) => setNote({ ...note, title: e.target.value })}
+              onChange={(e) => {
+                setNote({ ...note, title: e.target.value });
+                setValidationMessage("");
+              }}
             />
             <div className="char-count">{note.title.length}/100</div>
           </div>
 
           {/* Content */}
-          <div className="form-section">
+          <div className="form-section form-group">
             <label className="form-label">Content</label>
             <NoteToolbar />
             <TextEditor
+              className={notebookPaperClass}
               value={note.content}
               onChange={(content) => setNote({ ...note, content })}
             />
           </div>
 
+          <div className="form-section form-group">
+            <label className="form-label" htmlFor="journal-date">
+              Journal date
+            </label>
+            <input
+              id="journal-date"
+              type="date"
+              className="form-input input-block"
+              value={note.journalDate || ""}
+              onChange={(event) =>
+                setNote((current) => ({
+                  ...current,
+                  journalDate: event.target.value || null,
+                }))
+              }
+            />
+            <p className="field-hint">
+              Optional. Link this note to a day in your planner.
+            </p>
+          </div>
+
           {/* Category */}
-          <div className="form-section">
+          <div className="form-section form-group">
             <label className="form-label">Category</label>
             <select
-              className="form-select"
+              className="form-select input-block"
               value={note.category}
               onChange={(e) => setNote({ ...note, category: e.target.value })}
             >
@@ -122,7 +178,7 @@ function CreateNote() {
           </div>
 
           {/* Color Selection */}
-          <div className="form-section">
+          <div className="form-section form-group">
             <label className="form-label">Note Color</label>
             <div className="colors-grid-inline">
               {noteColors.map((color) => (
@@ -141,7 +197,7 @@ function CreateNote() {
           </div>
 
           {/* Tags */}
-          <div className="form-section">
+          <div className="form-section form-group">
             <label className="form-label">Tags</label>
             <div className="tag-input-group">
               <input
@@ -187,14 +243,14 @@ function CreateNote() {
           <div className="form-actions">
             <button
               type="button"
-              className="btn btn-cancel"
+              className="btn btn-cancel paper-btn"
               onClick={() => navigate("/")}
             >
               Cancel
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary paper-btn"
               onClick={handleCreate}
             >
               Create Note
@@ -202,21 +258,23 @@ function CreateNote() {
           </div>
         </form>
       </div>
+      <PaperModal
+        title="Could not create note"
+        message={errorMessage}
+        onClose={() => setErrorMessage("")}
+      />
 
       {/* Preview Panel */}
       <div className="create-preview">
         <div className="preview-header">Preview</div>
         <article
-          className="note-card-preview"
+          className={`note-card-preview ${notebookPaperClass}`}
           style={{ backgroundColor: currentColorHex }}
         >
           <span className="note-date-preview">Today</span>
           <h3 className="note-title-preview">{note.title || "Untitled Note"}</h3>
           {note.content ? (
-            <div
-              className="note-content-preview"
-              dangerouslySetInnerHTML={{ __html: note.content }}
-            />
+            <RichText className="note-content-preview" html={note.content} />
           ) : (
             <p className="note-content-preview">Your note content will appear here...</p>
           )}
@@ -237,6 +295,10 @@ function CreateNote() {
             <span className="detail-value">
               {note.category.charAt(0).toUpperCase() + note.category.slice(1)}
             </span>
+          </div>
+          <div className="detail-row">
+            <span className="detail-label">📖 Notebook style</span>
+            <span className="detail-value">{selectedCover.name}</span>
           </div>
           <div className="detail-row">
             <span className="detail-label">🎨 Color</span>

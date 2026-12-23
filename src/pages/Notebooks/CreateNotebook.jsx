@@ -1,29 +1,40 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { saveNotebook } from "../../data/dataUtils";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { PaperAlert, PaperModal } from "../../components/feedback/PaperFeedback";
+import NotebookCover from "../../components/notebook/NotebookCover";
+import { getNotebook, saveNotebook, updateNotebook } from "../../data/dataUtils";
+import { NOTEBOOK_COVERS } from "../../data/notebookCovers";
 import "../../styles/create-forms.css";
 
 function CreateNotebook() {
   const navigate = useNavigate();
-  const [notebook, setNotebook] = useState({
-    name: "",
-    cover: "classic-paper",
-    color: "#f7f0df",
-    folder: "No folder",
+  const [searchParams] = useSearchParams();
+  const [initialState] = useState(() => {
+    const requestedId = Number(searchParams.get("id"));
+    const existing =
+      Number.isSafeInteger(requestedId) && requestedId > 0
+        ? getNotebook(requestedId)
+        : null;
+    return {
+      id: existing?.id ?? null,
+      notebook: existing
+        ? {
+            name: existing.name,
+            cover: existing.cover,
+            color: existing.color,
+            folder: existing.folder,
+          }
+        : {
+            name: "",
+            cover: "classic-paper",
+            color: "#f7f0df",
+            folder: "No folder",
+          },
+    };
   });
-
-  const covers = [
-    { id: "classic-paper", name: "Classic Paper", icon: "📄" },
-    { id: "lined", name: "Lined Notebook", icon: "📓" },
-    { id: "grid", name: "Grid Notebook", icon: "⊞" },
-    { id: "craft", name: "Craft Brown", icon: "📕" },
-    { id: "mint", name: "Mint Green", icon: "📗" },
-    { id: "sky-blue", name: "Sky Blue", icon: "💙" },
-    { id: "lavender", name: "Lavender", icon: "💜" },
-    { id: "blush", name: "Blush Pink", icon: "💗" },
-    { id: "dark", name: "Dark Slate", icon: "📙" },
-    { id: "custom", name: "Custom", icon: "✏️" },
-  ];
+  const [notebook, setNotebook] = useState(initialState.notebook);
+  const [validationMessage, setValidationMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const colors = [
     "#f7f0df",
@@ -34,18 +45,25 @@ function CreateNotebook() {
     "#f8bbd0",
     "#ffcc80",
     "#a1887f",
+    "#46515e",
   ];
 
-  const handleCreate = () => {
+  const handleSave = (event) => {
+    event.preventDefault();
     if (!notebook.name.trim()) {
-      alert("Please enter a notebook name");
+      setValidationMessage("Please enter a notebook name.");
       return;
     }
     try {
-      saveNotebook(notebook);
-      navigate("/");
+      const savedNotebook = initialState.id
+        ? updateNotebook(initialState.id, notebook)
+        : saveNotebook(notebook);
+      if (!savedNotebook) {
+        throw new Error("The notebook no longer exists.");
+      }
+      navigate("/notebooks");
     } catch (error) {
-      alert("Error creating notebook. Please try again.");
+      setErrorMessage("Could not save this notebook. Please try again.");
       console.error(error);
     }
   };
@@ -55,14 +73,21 @@ function CreateNotebook() {
       <div className="create-main">
         {/* Header */}
         <div className="create-header">
-          <button className="back-link" onClick={() => navigate("/")}>
+          <button className="back-link" onClick={() => navigate("/notebooks")}>
             ← Back
           </button>
-          <h1 className="create-title">Create New Notebook</h1>
+          <h1 className="create-title">
+            {initialState.id ? "Edit Notebook" : "Create New Notebook"}
+          </h1>
         </div>
 
         {/* Form Steps */}
-        <form className="create-form" onSubmit={(e) => e.preventDefault()}>
+        <form className="create-form" onSubmit={handleSave}>
+          <PaperAlert
+            message={validationMessage}
+            onDismiss={() => setValidationMessage("")}
+          />
+
           {/* Step 1: Notebook Name */}
           <div className="form-section">
             <h2 className="section-title">1. Notebook Name</h2>
@@ -72,7 +97,10 @@ function CreateNotebook() {
               placeholder="e.g. My Travel Journal"
               maxLength="50"
               value={notebook.name}
-              onChange={(e) => setNotebook({ ...notebook, name: e.target.value })}
+              onChange={(e) => {
+                setNotebook({ ...notebook, name: e.target.value });
+                setValidationMessage("");
+              }}
             />
             <div className="char-count">
               {notebook.name.length}/50
@@ -83,14 +111,25 @@ function CreateNotebook() {
           <div className="form-section">
             <h2 className="section-title">2. Choose a cover</h2>
             <div className="covers-grid">
-              {covers.map((cover) => (
+              {NOTEBOOK_COVERS.map((cover) => (
                 <button
                   key={cover.id}
                   className={`cover-option ${notebook.cover === cover.id ? "active" : ""}`}
-                  onClick={() => setNotebook({ ...notebook, cover: cover.id })}
+                  onClick={() =>
+                    setNotebook((current) => ({
+                      ...current,
+                      cover: cover.id,
+                      color: cover.color || current.color,
+                    }))
+                  }
                   type="button"
+                  aria-pressed={notebook.cover === cover.id}
                 >
-                  <div className="cover-preview">{cover.icon}</div>
+                  <NotebookCover
+                    cover={cover.id}
+                    color={cover.color || notebook.color}
+                    size="option"
+                  />
                   <span className="cover-name">{cover.name}</span>
                 </button>
               ))}
@@ -135,31 +174,31 @@ function CreateNotebook() {
             <button
               type="button"
               className="btn btn-cancel"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/notebooks")}
             >
               Cancel
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleCreate}
-            >
-              Create Notebook
+            <button type="submit" className="btn btn-primary">
+              {initialState.id ? "Save Changes" : "Create Notebook"}
             </button>
           </div>
         </form>
       </div>
+      <PaperModal
+        title="Could not create notebook"
+        message={errorMessage}
+        onClose={() => setErrorMessage("")}
+      />
 
       {/* Preview Panel */}
       <div className="create-preview">
         <div className="preview-header">Preview</div>
-        <div className="notebook-preview" style={{ backgroundColor: notebook.color }}>
-          <div className="notebook-binding" />
-          <div className="notebook-binding" />
-          <div className="notebook-binding" />
-          <div className="notebook-title">{notebook.name || "Untitled"}</div>
-          <div className="notebook-icon">📝</div>
-        </div>
+        <NotebookCover
+          cover={notebook.cover}
+          color={notebook.color}
+          title={notebook.name || "Untitled"}
+          size="preview"
+        />
 
         <div className="preview-details">
           <h3>Notebook Details</h3>
@@ -170,7 +209,8 @@ function CreateNotebook() {
           <div className="detail-row">
             <span className="detail-label">📖 Cover</span>
             <span className="detail-value">
-              {covers.find((c) => c.id === notebook.cover)?.name || "Classic Paper"}
+              {NOTEBOOK_COVERS.find((cover) => cover.id === notebook.cover)?.name ||
+                "Classic Paper"}
             </span>
           </div>
           <div className="detail-row">

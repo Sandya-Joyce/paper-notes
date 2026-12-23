@@ -1,37 +1,17 @@
+import { getEditorForSelection, notifyEditorInput } from "./editorUtils";
+
 function Eraser() {
   const clearFormatting = () => {
-    const selection = window.getSelection();
+    const editor = getEditorForSelection();
+    if (!editor || !window.getSelection()?.toString().trim()) return;
 
-    if (!selection || selection.rangeCount === 0) {
-      return;
-    }
-
-    if (selection.toString().trim() === "") {
-      return;
-    }
-
-    const range = selection.getRangeAt(0);
-
-    if (range.commonAncestorContainer.parentNode) {
-      const parent = range.commonAncestorContainer.parentNode;
-      
-      while (
-        parent.firstChild &&
-        parent.firstChild.nodeType === 1
-      ) {
-        const child = parent.firstChild;
-        while (child.firstChild) {
-          parent.insertBefore(child.firstChild, child);
-        }
-        parent.removeChild(child);
-      }
-    }
-
-    selection.removeAllRanges();
+    document.execCommand("removeFormat", false, null);
+    notifyEditorInput(editor);
   };
 
   return (
     <button
+      type="button"
       className="tool-button"
       title="Eraser - Remove formatting"
       onMouseDown={(e) => {
